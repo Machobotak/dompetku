@@ -1,58 +1,202 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# DompetKu
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+DompetKu adalah aplikasi web untuk mencatat pemasukan dan pengeluaran pribadi. Pengguna membuat akun, mencatat uang masuk dan keluar per kategori, lalu melihat total dan sisa saldonya. Setiap pengguna hanya bisa melihat dan mengubah datanya sendiri.
 
-## About Laravel
+Project ini dibuat untuk tugas besar UAS mata kuliah Pemrograman Web.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Status fitur
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- [x] Database, relasi, dan data demo
+- [x] Register, login, dan logout (halaman web dan API)
+- [x] API kategori
+- [x] API ringkasan saldo
+- [ ] API transaksi
+- [ ] Halaman Dashboard, Transaksi, dan Kategori
+- [ ] Konversi saldo ke USD
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Teknologi
 
-## Learning Laravel
+| Bagian | Teknologi |
+| --- | --- |
+| Backend | Laravel 13, PHP 8.3 ke atas |
+| Database | MySQL |
+| Login halaman web | Laravel Breeze (session) |
+| Login API | Laravel Sanctum (token atau session) |
+| Tampilan | Blade, Tailwind CSS, Alpine.js, Vite |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Arsitektur
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Halaman dan API berada dalam satu project Laravel. Laravel mengirim kerangka halaman lewat Blade, lalu JavaScript di halaman itu mengambil dan mengirim data ke `/api` dengan Fetch tanpa reload.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```mermaid
+flowchart LR
+    A[Halaman Blade + Fetch] -->|session| B[auth:sanctum]
+    P[Postman] -->|Bearer token| B
+    B -->|401 kalau belum login| C[Policy + Form Request]
+    C -->|403 atau 422 kalau ditolak| D[Controller API]
+    D --> E[Model Eloquent]
+    E --> F[(MySQL)]
+    D -->|JSON| A
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### Struktur folder
 
-## Contributing
+| Lokasi | Isi |
+| --- | --- |
+| `routes/web.php` | Route halaman |
+| `routes/api.php` | Route API |
+| `app/Http/Controllers/Api` | Controller API yang mengembalikan JSON |
+| `app/Http/Requests/Api` | Aturan validasi dan pesan error |
+| `app/Http/Resources` | Bentuk data JSON yang dikirim |
+| `app/Policies` | Aturan kepemilikan data |
+| `app/Models` | Model dan relasi |
+| `database/migrations`, `database/seeders` | Struktur tabel dan data demo |
+| `bootstrap/app.php` | Format JSON untuk error API |
+| `tests/Feature` | Tes otomatis |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### Struktur data
 
-## Code of Conduct
+```mermaid
+erDiagram
+    users ||--o{ categories : punya
+    users ||--o{ transactions : punya
+    categories ||--o{ transactions : dipakai
+    users {
+        bigint id PK
+        string name
+        string email UK
+        string password
+    }
+    categories {
+        bigint id PK
+        bigint user_id FK
+        string name
+        enum type "income atau expense"
+        string color
+    }
+    transactions {
+        bigint id PK
+        bigint user_id FK
+        bigint category_id FK
+        decimal amount
+        date date
+        string note "boleh kosong"
+    }
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Tipe transaksi mengikuti tipe kategorinya. Kategori yang masih dipakai transaksi tidak bisa dihapus.
 
-## Security Vulnerabilities
+## Cara instalasi
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Siapkan PHP 8.3 ke atas, Composer, Node.js, Git, dan MySQL. Buat database MySQL kosong bernama `dompetku`, lalu jalankan:
 
-## License
+```powershell
+git clone https://github.com/Machobotak/dompetku.git
+cd dompetku
+composer install
+npm install
+copy .env.example .env
+php artisan key:generate
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Kalau MySQL memakai password, isi `DB_PASSWORD` di `.env`. Setelah itu buat tabel dan data demonya:
+
+```powershell
+php artisan migrate --seed
+```
+
+Jalankan dua perintah ini di dua terminal terpisah:
+
+```powershell
+php artisan serve
+```
+
+```powershell
+npm run dev
+```
+
+Buka http://localhost:8000/login.
+
+## Akun uji
+
+| Email | Password |
+| --- | --- |
+| `demo@dompetku.test` | `password` |
+
+Akun ini dibuat oleh seeder dan berisi 6 kategori serta 30 transaksi.
+
+## Dokumentasi API
+
+Alamat dasarnya `http://localhost:8000/api`. Selain register dan login, semua endpoint butuh login. Di Postman, ambil token dari `POST /api/login`, lalu kirim lewat header `Authorization: Bearer <token>`. Halaman web memakai session login, dan harus mengirim header `X-CSRF-TOKEN` untuk POST, PUT, dan DELETE.
+
+| Method | Endpoint | Kegunaan | Sukses | Status |
+| --- | --- | --- | --- | --- |
+| POST | `/api/register` | Membuat akun | 201 | Selesai |
+| POST | `/api/login` | Mendapat token | 200 | Selesai |
+| POST | `/api/logout` | Menghapus token yang dipakai | 204 | Selesai |
+| GET | `/api/user` | Data user yang login | 200 | Selesai |
+| GET | `/api/categories` | Daftar kategori | 200 | Selesai |
+| POST | `/api/categories` | Menambah kategori | 201 | Selesai |
+| GET | `/api/categories/{id}` | Detail kategori | 200 | Selesai |
+| PUT | `/api/categories/{id}` | Mengubah kategori | 200 | Selesai |
+| DELETE | `/api/categories/{id}` | Menghapus kategori | 204 | Selesai |
+| GET | `/api/summary` | Total pemasukan, pengeluaran, dan saldo | 200 | Selesai |
+| GET | `/api/transactions` | Daftar, pencarian, filter, dan paginasi transaksi | 200 | **Belum selesai** |
+| POST | `/api/transactions` | Menambah transaksi | 201 | **Belum selesai** |
+| GET | `/api/transactions/{id}` | Detail transaksi | 200 | **Belum selesai** |
+| PUT | `/api/transactions/{id}` | Mengubah transaksi | 200 | **Belum selesai** |
+| DELETE | `/api/transactions/{id}` | Menghapus transaksi | 204 | **Belum selesai** |
+
+### Data yang dikirim
+
+| Endpoint | Isi |
+| --- | --- |
+| `POST /api/register` | `name`, `email`, `password` (minimal 8 karakter), `password_confirmation` |
+| `POST /api/login` | `email`, `password` |
+| `POST` dan `PUT /api/categories` | `name`, `type` (`income` atau `expense`), `color` (misalnya `#22C55E`) |
+| `GET /api/summary` | `month` di URL, opsional, misalnya `?month=2026-12`. Tanpa `month`, semua transaksi dihitung |
+
+### Format JSON
+
+Berhasil. `meta` hanya ada di daftar yang berhalaman:
+
+```json
+{
+  "message": "Ringkasan keuangan",
+  "data": {
+    "month": "2026-12",
+    "income": 1500000,
+    "expense": 250000,
+    "balance": 1250000
+  }
+}
+```
+
+Validasi gagal (422):
+
+```json
+{
+  "message": "Data tidak valid",
+  "errors": {
+    "name": ["Nama kategori wajib diisi"]
+  }
+}
+```
+
+Error lain hanya berisi `message`:
+
+| Status | Artinya |
+| --- | --- |
+| 401 | Belum login, atau email dan password salah |
+| 403 | Data milik orang lain |
+| 404 | Data tidak ditemukan |
+| 422 | Validasi gagal, atau kategori masih dipakai transaksi |
+| 429 | Terlalu sering mencoba login atau register (maksimal 10 kali per menit) |
+
+## Menjalankan tes
+
+```powershell
+php artisan test
+```
+
+Tes memakai database SQLite sementara, jadi data di MySQL tidak berubah.
