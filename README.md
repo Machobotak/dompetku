@@ -10,7 +10,8 @@ Project ini dibuat untuk tugas besar UAS mata kuliah Pemrograman Web.
 - [x] Register, login, dan logout (halaman web dan API)
 - [x] API kategori
 - [x] API ringkasan saldo
-- [ ] API transaksi
+- [x] API transaksi (daftar, detail, tambah, ubah, hapus, pencarian, filter, paginasi)
+- [x] Koleksi Postman
 - [ ] Halaman Dashboard, Transaksi, dan Kategori
 - [ ] Konversi saldo ke USD
 
@@ -141,11 +142,11 @@ Alamat dasarnya `http://localhost:8000/api`. Selain register dan login, semua en
 | PUT | `/api/categories/{id}` | Mengubah kategori | 200 | Selesai |
 | DELETE | `/api/categories/{id}` | Menghapus kategori | 204 | Selesai |
 | GET | `/api/summary` | Total pemasukan, pengeluaran, dan saldo | 200 | Selesai |
-| GET | `/api/transactions` | Daftar, pencarian, filter, dan paginasi transaksi | 200 | **Belum selesai** |
-| POST | `/api/transactions` | Menambah transaksi | 201 | **Belum selesai** |
-| GET | `/api/transactions/{id}` | Detail transaksi | 200 | **Belum selesai** |
-| PUT | `/api/transactions/{id}` | Mengubah transaksi | 200 | **Belum selesai** |
-| DELETE | `/api/transactions/{id}` | Menghapus transaksi | 204 | **Belum selesai** |
+| GET | `/api/transactions` | Daftar, pencarian, filter, dan paginasi transaksi | 200 | Selesai |
+| POST | `/api/transactions` | Menambah transaksi | 201 | Selesai |
+| GET | `/api/transactions/{id}` | Detail transaksi | 200 | Selesai |
+| PUT | `/api/transactions/{id}` | Mengubah transaksi | 200 | Selesai |
+| DELETE | `/api/transactions/{id}` | Menghapus transaksi | 204 | Selesai |
 
 ### Data yang dikirim
 
@@ -154,7 +155,61 @@ Alamat dasarnya `http://localhost:8000/api`. Selain register dan login, semua en
 | `POST /api/register` | `name`, `email`, `password` (minimal 8 karakter), `password_confirmation` |
 | `POST /api/login` | `email`, `password` |
 | `POST` dan `PUT /api/categories` | `name`, `type` (`income` atau `expense`), `color` (misalnya `#22C55E`) |
+| `POST` dan `PUT /api/transactions` | `category_id` (kategori milik sendiri), `amount` (angka lebih dari 0, maksimal 2 angka di belakang koma), `date` (`YYYY-MM-DD`), `note` (opsional, maksimal 255 karakter) |
+| `GET /api/transactions` | Query `search`, `category_id`, `type` (`income` atau `expense`), `month` (`YYYY-MM`), `per_page` (1 sampai 100, bawaan 15), `page` (mulai 1). Semua opsional dan bisa digabung |
 | `GET /api/summary` | `month` di URL, opsional, misalnya `?month=2026-12`. Tanpa `month`, semua transaksi dihitung |
+
+Contoh isi body transaksi:
+
+```json
+{
+  "category_id": 3,
+  "amount": 25000,
+  "date": "2026-12-25",
+  "note": "Makan siang"
+}
+```
+
+Urutan daftar transaksi dari tanggal terbaru, lalu `id` terbesar. `search` mencocokkan catatan transaksi atau nama kategorinya.
+
+### Pesan validasi
+
+Pesan kegagalan (422) disimpan di Form Request, jadi pemanggil dapat membaca letak kesalahannya dari `errors`.
+
+Transaksi:
+
+| Aturan | Pesan |
+| --- | --- |
+| `category_id` kosong | Kategori wajib dipilih |
+| `category_id` bukan angka | Kategori tidak valid |
+| `category_id` tidak ada atau bukan milik user | Kategori tidak ditemukan |
+| `amount` kosong | Nominal wajib diisi |
+| `amount` bukan angka | Nominal harus berupa angka |
+| `amount` nol atau negatif | Nominal harus lebih dari 0 |
+| `amount` terlalu besar | Nominal terlalu besar |
+| `amount` lebih dari 2 desimal | Nominal maksimal 2 angka di belakang koma |
+| `date` kosong | Tanggal wajib diisi |
+| `date` salah format | Tanggal harus berformat YYYY-MM-DD, misalnya 2026-12-25 |
+| `note` bukan teks | Catatan harus berupa teks |
+| `note` lebih dari 255 karakter | Catatan maksimal 255 karakter |
+| `type` filter bukan `income`/`expense` | Tipe harus income atau expense |
+| `month` filter salah | Bulan harus berformat YYYY-MM, misalnya 2026-12 |
+| `per_page` di luar 1 sampai 100 | Jumlah per halaman minimal 1, atau Jumlah per halaman maksimal 100 |
+| `page` kurang dari 1 | Halaman minimal 1 |
+| `search` lebih dari 255 karakter | Pencarian maksimal 255 karakter |
+
+Kategori:
+
+| Aturan | Pesan |
+| --- | --- |
+| `name` kosong | Nama kategori wajib diisi |
+| `name` lebih dari 255 karakter | Nama kategori maksimal 255 karakter |
+| `type` kosong | Tipe wajib dipilih |
+| `type` bukan `income`/`expense` | Tipe harus income atau expense |
+| `color` kosong | Warna wajib diisi |
+| `color` bukan hex | Warna harus berformat hex, misalnya #22C55E |
+
+Menghapus kategori yang masih dipakai transaksi dibalas 422 dengan pesan `Kategori masih dipakai transaksi, jadi tidak bisa dihapus`.
 
 ### Format JSON
 
@@ -168,6 +223,35 @@ Berhasil. `meta` hanya ada di daftar yang berhalaman:
     "income": 1500000,
     "expense": 250000,
     "balance": 1250000
+  }
+}
+```
+
+Contoh daftar transaksi yang berhalaman:
+
+```json
+{
+  "message": "Daftar transaksi",
+  "data": [
+    {
+      "id": 12,
+      "category_id": 3,
+      "amount": 25000,
+      "date": "2026-12-25",
+      "note": "Makan siang",
+      "category": {
+        "id": 3,
+        "name": "Makan",
+        "type": "expense",
+        "color": "#F97316"
+      }
+    }
+  ],
+  "meta": {
+    "current_page": 1,
+    "per_page": 15,
+    "total": 30,
+    "last_page": 2
   }
 }
 ```
@@ -192,6 +276,47 @@ Error lain hanya berisi `message`:
 | 404 | Data tidak ditemukan |
 | 422 | Validasi gagal, atau kategori masih dipakai transaksi |
 | 429 | Terlalu sering mencoba login atau register (maksimal 10 kali per menit) |
+
+## Koleksi Postman
+
+Semua endpoint API beserta kasus berhasil dan gagalnya ada di `postman/DompetKu.postman_collection.json`.
+
+Cara memakai:
+
+1. Jalankan `php artisan migrate --seed` dan `php artisan serve`.
+2. Buka Postman, pilih **Import**, lalu ambil file `postman/DompetKu.postman_collection.json`.
+3. Pastikan variabel `baseUrl` berisi `http://localhost:8000/api`.
+4. Jalankan folder secara berurutan: **Auth**, **Akun Kedua (persiapan uji 403)**, **Kategori**, **Transaksi**, **Ringkasan**, **Logout**.
+
+Folder **Auth** menyimpan token ke variabel `token`, dan **Akun Kedua** membuat akun lain untuk menguji 403. `category_id`, `transaction_id`, dan variabel lain diisi otomatis oleh request sebelumnya, jadi urutan folder perlu dijaga. Script di level koleksi mengisi `current_month` dan `long_search`.
+
+Isi folder:
+
+| Folder | Request | Cakupan |
+| --- | --- | --- |
+| Auth | 6 | Register 201 dan 422, login 200 dan 401, data user 200 dan 401 |
+| Akun Kedua (persiapan uji 403) | 4 | Register, login, membuat kategori dan transaksi milik akun lain |
+| Kategori | 19 | Daftar, tambah, detail, ubah, hapus; berhasil, 422, 403, 404, 401 |
+| Transaksi | 39 | Daftar, pencarian, filter `category_id`/`type`/`month`, paginasi, request daftar 422 dan 401, tambah, detail, ubah, hapus; berhasil, 422, 403, 404, 401 |
+| Ringkasan | 4 | Ringkasan 200, filter bulan, 422, 401 |
+| Logout | 2 | Logout 204 dan token tidak berlaku lagi (401) |
+
+Setiap request punya test script yang memeriksa status code, `message`, dan `errors` bila 422. Kalau semua request dijalankan dengan benar, seluruh folder hijau.
+
+## Hasil pengujian
+
+Tes otomatis memakai PHPUnit dan SQLite sementara:
+
+```powershell
+php artisan test --compact tests/Feature/Api/TransactionTest.php
+php artisan test --compact
+```
+
+Hasil terakhir:
+
+- `tests/Feature/Api/TransactionTest.php`: 36 tes, 142 assertion, semua lulus. Mencakup daftar dengan pencarian, filter `category_id`, `type`, `month`, paginasi dan `meta`, request daftar yang tidak valid (tipe, bulan, `per_page`, `page`, `category_id`, `search` panjang), tambah, detail, ubah, hapus, 422, 403, 404, dan 401.
+- Seluruh tes project: 103 tes, 333 assertion, semua lulus.
+- Koleksi Postman berisi 74 request dalam 6 folder, sudah dijalankan berurutan dengan Newman: 74 request, 196 assertion, 0 gagal.
 
 ## Menjalankan tes
 
