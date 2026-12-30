@@ -389,16 +389,44 @@
                 </div>
 
                 <form @submit.prevent="saveTransaction()" class="space-y-5 p-6">
+
+                    <!-- Jenis Transaksi -->
                     <div>
                         <label class="mb-2 block text-sm font-semibold text-slate-700">Jenis Transaksi</label>
                         <select
                             x-model="form.type"
+                            @change="form.category_id = ''"
                             class="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100">
                             <option value="income">Pemasukan</option>
                             <option value="expense">Pengeluaran</option>
                         </select>
                     </div>
 
+                    <!-- Kategori -->
+                    <div>
+                        <label class="mb-2 block text-sm font-semibold text-slate-700">
+                            Kategori
+                        </label>
+
+                        <select
+                            x-model="form.category_id"
+                            class="w-full rounded-xl border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100">
+
+                            <option value="">Pilih kategori</option>
+
+                            <template x-for="category in availableCategories" :key="category.id">
+                                <option :value="category.id" x-text="category.name"></option>
+                            </template>
+                        </select>
+
+                        <p
+                            x-show="errors.category_id"
+                            x-text="errors.category_id"
+                            class="mt-2 text-xs font-medium text-rose-600">
+                        </p>
+                    </div>
+
+                    <!-- Nominal -->
                     <div>
                         <label class="mb-2 block text-sm font-semibold text-slate-700">Nominal</label>
                         <div class="relative">
@@ -413,6 +441,7 @@
                         <p x-show="errors.amount" x-text="errors.amount" class="mt-2 text-xs font-medium text-rose-600"></p>
                     </div>
 
+                    <!-- Tanggal -->
                     <div>
                         <label class="mb-2 block text-sm font-semibold text-slate-700">Tanggal</label>
                         <input
@@ -422,6 +451,7 @@
                         <p x-show="errors.date" x-text="errors.date" class="mt-2 text-xs font-medium text-rose-600"></p>
                     </div>
 
+                    <!-- Deskripsi -->
                     <div>
                         <label class="mb-2 block text-sm font-semibold text-slate-700">Deskripsi</label>
                         <textarea
@@ -477,8 +507,9 @@
                     <button
                         type="button"
                         @click="deleteTransaction()"
-                        class="rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-700">
-                        Ya, Hapus
+                        :disabled="deleting"
+                        class="rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-rose-700 disabled:opacity-50">
+                        <span x-text="deleting ? 'Menghapus...' : 'Ya, Hapus'"></span>
                     </button>
                 </div>
             </div>
