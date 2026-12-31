@@ -26,7 +26,7 @@
                 <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
                     <div class="flex items-center justify-between">
                         <span class="text-sm font-medium text-slate-500">Total Pemasukan</span>
-                        <span class="rounded-xl bg-emerald-100 p-3 text-emerald-700">↗</span>
+                        <span class="rounded-xl bg-emerald-100 p-3 text-emerald-700"><x-icon name="trending-up" class="h-6 w-6" /></span>
                     </div>
                     <p class="mt-5 text-2xl font-bold text-slate-900"
                        x-text="formatRupiah(summary.income)">Rp0</p>
@@ -36,7 +36,7 @@
                 <div class="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
                     <div class="flex items-center justify-between">
                         <span class="text-sm font-medium text-slate-500">Total Pengeluaran</span>
-                        <span class="rounded-xl bg-rose-100 p-3 text-rose-700">↘</span>
+                        <span class="rounded-xl bg-rose-100 p-3 text-rose-700"><x-icon name="trending-down" class="h-6 w-6" /></span>
                     </div>
                     <p class="mt-5 text-2xl font-bold text-slate-900"
                        x-text="formatRupiah(summary.expense)">Rp0</p>
@@ -46,7 +46,7 @@
                 <div class="rounded-2xl bg-indigo-600 p-6 shadow-sm sm:col-span-2 xl:col-span-1">
                     <div class="flex items-center justify-between">
                         <span class="text-sm font-medium text-indigo-100">Saldo Saat Ini</span>
-                        <span class="rounded-xl bg-white/15 p-3 text-white">◈</span>
+                        <span class="rounded-xl bg-white/15 p-3 text-white"><x-icon name="wallet" class="h-6 w-6" /></span>
                     </div>
                     <p class="mt-5 text-2xl font-bold text-white"
                        x-text="formatRupiah(summary.balance)">Rp0</p>
@@ -63,8 +63,8 @@
                            x-text="formatUsd(summary.balance)">Memuat...</p>
                         <p class="mt-2 text-xs text-slate-500" x-text="usdStatus"></p>
                     </div>
-                    <div class="rounded-xl bg-blue-50 px-4 py-3 text-sm font-medium text-blue-700">
-                        IDR → USD
+                    <div class="inline-flex items-center gap-2 self-start rounded-xl bg-blue-50 px-4 py-3 text-sm font-medium text-blue-700">
+                        IDR <x-icon name="arrow-right" class="h-4 w-4" /> USD
                     </div>
                 </div>
             </div>
@@ -87,8 +87,8 @@
 
                 <div x-show="!loading && transactions.length === 0"
                      x-cloak class="p-12 text-center">
-                    <div class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-2xl">
-                        ◷
+                    <div class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+                        <x-icon name="clock" class="h-7 w-7" />
                     </div>
                     <h3 class="font-semibold text-slate-800">Belum ada transaksi</h3>
                     <p class="mt-1 text-sm text-slate-500">
