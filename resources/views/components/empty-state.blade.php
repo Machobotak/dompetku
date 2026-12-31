@@ -1,4 +1,4 @@
-﻿@props([
+@props([
     'title' => 'Belum ada data',
     'description' => 'Data yang tersedia akan ditampilkan di sini.',
     'icon' => '◷'
