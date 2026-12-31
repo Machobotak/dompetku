@@ -16,7 +16,7 @@ document.addEventListener('alpine:init', () => {
         categories: [],
 
         currentPage: 1,
-        perPage: 5,
+        perPage: 10,
 
         modalOpen: false,
         editingId: null,
@@ -162,6 +162,7 @@ document.addEventListener('alpine:init', () => {
                     ...item,
                     type: item.category?.type || '',
                     category: item.category?.name || '',
+                    categoryColor: item.category?.color || '',
                     description: item.note || '',
                 }));
 

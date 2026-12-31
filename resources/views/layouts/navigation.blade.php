@@ -1,13 +1,11 @@
-﻿
+
 <nav x-data="{ open: false }" class="sticky top-0 z-40 border-b border-slate-200 bg-white shadow-sm">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="flex h-16 items-center justify-between">
 
             <!-- Logo -->
             <a href="{{ route('dashboard') }}" class="flex items-center gap-3">
-                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-xl font-bold text-white">
-                    D
-                </div>
+                <x-application-logo class="h-10 w-10" />
                 <div>
                     <span class="text-xl font-extrabold tracking-tight text-slate-900">DompetKu</span>
                     <p class="-mt-1 text-xs text-slate-500">Personal Finance Tracker</p>

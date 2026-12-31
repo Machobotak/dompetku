@@ -26,7 +26,7 @@
 
                     <div class="flex items-center gap-2 rounded-xl border border-blue-100 bg-white px-4 py-3 shadow-sm">
                         <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-                            ◈
+                            <x-icon name="tag" class="h-5 w-5" />
                         </span>
                         <div>
                             <p class="text-xs font-semibold text-blue-950">
@@ -57,8 +57,8 @@
                 x-cloak
                 class="mb-6 flex items-center gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"
             >
-                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-rose-100 font-bold">
-                    !
+                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-rose-100">
+                    <x-icon name="warning" class="h-5 w-5" />
                 </span>
                 <p x-text="error"></p>
             </div>
@@ -76,8 +76,8 @@
                     <div class="border-b border-slate-100 bg-gradient-to-r from-emerald-50/80 to-white px-6 py-6">
                         <div class="flex items-center justify-between gap-3">
                             <div class="flex items-center gap-4">
-                                <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 text-2xl text-emerald-700">
-                                    ↗
+                                <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+                                    <x-icon name="trending-up" class="h-6 w-6" />
                                 </div>
 
                                 <div>
@@ -113,7 +113,7 @@
                                 @click="openCreateModal('income')"
                                 class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-600/15 transition hover:-translate-y-0.5 hover:bg-blue-700"
                             >
-                                <span class="text-lg leading-none">+</span>
+                                <x-icon name="plus" class="h-4 w-4" />
                                 Tambah
                             </button>
                         </div>
@@ -163,8 +163,8 @@
                                 x-show="incomeCategories.length === 0"
                                 class="rounded-xl border border-dashed border-emerald-200 bg-emerald-50/30 px-5 py-10 text-center"
                             >
-                                <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-xl text-emerald-600">
-                                    ↗
+                                <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                                    <x-icon name="trending-up" class="h-6 w-6" />
                                 </div>
                                 <p class="text-sm font-semibold text-slate-700">
                                     Belum ada kategori pemasukan
@@ -183,8 +183,8 @@
                     <div class="border-b border-slate-100 bg-gradient-to-r from-rose-50/80 to-white px-6 py-6">
                         <div class="flex items-center justify-between gap-3">
                             <div class="flex items-center gap-4">
-                                <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-rose-100 text-2xl text-rose-700">
-                                    ↙
+                                <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-rose-100 text-rose-700">
+                                    <x-icon name="trending-down" class="h-6 w-6" />
                                 </div>
 
                                 <div>
@@ -220,7 +220,7 @@
                                 @click="openCreateModal('expense')"
                                 class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-600/15 transition hover:-translate-y-0.5 hover:bg-blue-700"
                             >
-                                <span class="text-lg leading-none">+</span>
+                                <x-icon name="plus" class="h-4 w-4" />
                                 Tambah
                             </button>
                         </div>
@@ -270,8 +270,8 @@
                                 x-show="expenseCategories.length === 0"
                                 class="rounded-xl border border-dashed border-rose-200 bg-rose-50/30 px-5 py-10 text-center"
                             >
-                                <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-rose-50 text-xl text-rose-600">
-                                    ↙
+                                <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+                                    <x-icon name="trending-down" class="h-6 w-6" />
                                 </div>
                                 <p class="text-sm font-semibold text-slate-700">
                                     Belum ada kategori pengeluaran
@@ -314,9 +314,9 @@
                     <button
                         type="button"
                         @click="closeModal()"
-                        class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-xl text-slate-500 transition hover:bg-rose-50 hover:text-rose-600"
+                        class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600" aria-label="Tutup"
                     >
-                        &times;
+                        <x-icon name="close" class="h-5 w-5" />
                     </button>
                 </div>
 
@@ -402,8 +402,8 @@
             class="fixed inset-0 z-50 flex items-center justify-center bg-blue-950/40 p-4 backdrop-blur-sm"
         >
             <div class="w-full max-w-sm rounded-2xl border border-slate-100 bg-white p-6 shadow-2xl">
-                <div class="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-rose-50 text-xl font-bold text-rose-600">
-                    !
+                <div class="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+                    <x-icon name="warning" class="h-6 w-6" />
                 </div>
 
                 <h2 class="text-lg font-bold text-blue-950">

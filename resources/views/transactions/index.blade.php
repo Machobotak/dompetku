@@ -22,7 +22,7 @@
                     type="button"
                     @click="openCreateModal()"
                     class="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:-translate-y-0.5 hover:bg-blue-700">
-                    <span class="text-lg leading-none">+</span>
+                    <x-icon name="plus" class="h-4 w-4" />
                     Tambah Transaksi
                 </button>
             </div>
@@ -39,7 +39,7 @@
                                x-text="formatCurrency(totalIncome)"></p>
                             <p class="mt-2 text-xs font-medium text-emerald-600">Uang masuk</p>
                         </div>
-                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-xl text-emerald-600">↗</div>
+                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600"><x-icon name="trending-up" class="h-6 w-6" /></div>
                     </div>
                 </div>
 
@@ -52,7 +52,7 @@
                                x-text="formatCurrency(totalExpense)"></p>
                             <p class="mt-2 text-xs font-medium text-rose-600">Uang keluar</p>
                         </div>
-                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-rose-50 text-xl text-rose-600">↙</div>
+                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-rose-50 text-rose-600"><x-icon name="trending-down" class="h-6 w-6" /></div>
                     </div>
                 </div>
 
@@ -68,7 +68,7 @@
                                 Pemasukan dikurangi pengeluaran
                             </p>
                         </div>
-                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-white/10 text-xl text-white">◈</div>
+                        <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-white/10 text-white"><x-icon name="wallet" class="h-6 w-6" /></div>
                     </div>
                 </div>
             </div>
@@ -86,7 +86,7 @@
                     <div>
                         <label class="mb-2 block text-xs font-semibold text-slate-600">Cari transaksi</label>
                         <div class="relative">
-                            <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">⌕</span>
+                            <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"><x-icon name="search" class="h-4 w-4" /></span>
                             <input
                                 type="text"
                                 x-model="search"
@@ -162,7 +162,7 @@
                     x-show="!loading && filteredTransactions.length === 0"
                     x-cloak
                     class="px-6 py-16 text-center">
-                    <div class="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-blue-50 text-3xl text-blue-500">♧</div>
+                    <div class="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-2xl bg-blue-50 text-blue-500"><x-icon name="receipt" class="h-10 w-10" /></div>
                     <h3 class="text-base font-bold text-blue-950">Belum ada transaksi</h3>
                     <p class="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-slate-400">
                         Transaksi yang kamu tambahkan akan muncul di sini.
@@ -171,8 +171,9 @@
                     <button
                         type="button"
                         @click="openCreateModal()"
-                        class="mt-5 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-600/20 transition hover:bg-blue-700">
-                        + Tambah Transaksi
+                        class="mt-5 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-600/20 transition hover:bg-blue-700">
+                        <x-icon name="plus" class="h-4 w-4" />
+                        Tambah Transaksi
                     </button>
                 </div>
 
@@ -203,8 +204,7 @@
                                     </td>
 
                                     <td class="px-6 py-5">
-                                        <span class="inline-flex rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600"
-                                              x-text="transaction.category || '-'"></span>
+                                        <x-category-badge name="transaction.category" color="transaction.categoryColor" />
                                     </td>
 
                                     <td class="whitespace-nowrap px-6 py-5">
@@ -306,8 +306,8 @@
                     <button
                         type="button"
                         @click="closeDetailModal()"
-                        class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-xl text-slate-500 transition hover:bg-rose-50 hover:text-rose-600">
-                        &times;
+                        class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600" aria-label="Tutup">
+                        <x-icon name="close" class="h-5 w-5" />
                     </button>
                 </div>
 
@@ -337,7 +337,7 @@
 
                         <div class="flex justify-between gap-4 border-b border-slate-100 pb-3">
                             <span class="text-sm text-slate-500">Kategori</span>
-                            <span class="text-sm font-semibold text-slate-800" x-text="detailTransaction?.category || '-'"></span>
+                            <x-category-badge name="detailTransaction?.category" color="detailTransaction?.categoryColor" />
                         </div>
 
                         <div class="border-b border-slate-100 pb-3">
@@ -383,8 +383,8 @@
                     <button
                         type="button"
                         @click="closeModal()"
-                        class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-xl text-slate-500 transition hover:bg-rose-50 hover:text-rose-600">
-                        &times;
+                        class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600" aria-label="Tutup">
+                        <x-icon name="close" class="h-5 w-5" />
                     </button>
                 </div>
 
@@ -489,7 +489,7 @@
             @click.self="deleteModalOpen = false">
 
             <div class="w-full max-w-sm rounded-2xl border border-slate-100 bg-white p-6 shadow-2xl">
-                <div class="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-rose-50 text-xl text-rose-600">!</div>
+                <div class="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-rose-50 text-rose-600"><x-icon name="warning" class="h-6 w-6" /></div>
                 <h2 class="text-lg font-bold text-blue-950">Hapus Transaksi?</h2>
                 <p class="mt-2 text-sm leading-relaxed text-slate-500">
                     Apakah kamu yakin ingin menghapus transaksi ini?

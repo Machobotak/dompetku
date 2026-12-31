@@ -1,4 +1,4 @@
-﻿<div
+<div
     x-show="toast"
     x-cloak
     x-transition
