@@ -16,7 +16,7 @@ document.addEventListener('alpine:init', () => {
         categories: [],
 
         currentPage: 1,
-        perPage: 5,
+        perPage: 10,
 
         modalOpen: false,
         editingId: null,
