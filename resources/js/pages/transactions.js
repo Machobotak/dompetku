@@ -154,7 +154,7 @@ document.addEventListener('alpine:init', () => {
                         : (data?.data || []);
 
                     allTransactions = allTransactions.concat(rows);
-                    lastPage = Number(data?.meta?.last_page || 1);
+                    lastPage = Number(result.meta?.last_page || 1);
                     page++;
                 } while (page <= lastPage);
 
