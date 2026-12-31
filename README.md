@@ -12,8 +12,23 @@ Project ini dibuat untuk tugas besar UAS mata kuliah Pemrograman Web.
 - [x] API ringkasan saldo
 - [x] API transaksi (daftar, detail, tambah, ubah, hapus, pencarian, filter, paginasi)
 - [x] Koleksi Postman
-- [ ] Halaman Dashboard, Transaksi, dan Kategori
-- [ ] Konversi saldo ke USD
+- [x] Halaman Dashboard, Transaksi, dan Kategori yang terhubung ke API
+- [x] Konversi saldo ke USD
+
+## Halaman aplikasi
+
+| Halaman | Alamat | Isi |
+| --- | --- | --- |
+| Login | `/login` | Masuk dengan email dan password, serta tombol untuk membuat akun |
+| Register | `/register` | Membuat akun baru |
+| Dashboard | `/dashboard` | Total pemasukan, total pengeluaran, saldo, estimasi saldo dalam USD, dan 5 transaksi terakhir |
+| Transaksi | `/transactions` | Tambah, lihat detail, ubah, dan hapus transaksi. Ada pencarian, filter jenis dan rentang tanggal, serta 10 data per halaman |
+| Kategori | `/categories` | Tambah, ubah, dan hapus kategori pemasukan dan pengeluaran, lengkap dengan pilihan warna |
+| Profil | `/profile` | Mengubah nama, email, dan password, atau menghapus akun |
+
+Alamat `/` diarahkan ke halaman login. Pengguna yang sudah login langsung masuk ke Dashboard.
+
+Halaman Dashboard, Transaksi, dan Kategori menampilkan indikator saat data dimuat, keterangan saat data masih kosong, dan notifikasi saat data berhasil atau gagal diproses. Warna kategori dipakai sebagai label di tabel transaksi.
 
 ## Teknologi
 
@@ -24,6 +39,7 @@ Project ini dibuat untuk tugas besar UAS mata kuliah Pemrograman Web.
 | Login halaman web | Laravel Breeze (session) |
 | Login API | Laravel Sanctum (token atau session) |
 | Tampilan | Blade, Tailwind CSS, Alpine.js, Vite |
+| Kurs mata uang | API publik [Frankfurter](https://frankfurter.dev) |
 
 ## Arsitektur
 
@@ -38,7 +54,12 @@ flowchart LR
     D --> E[Model Eloquent]
     E --> F[(MySQL)]
     D -->|JSON| A
+    A -->|kurs IDR ke USD| K[API Frankfurter]
 ```
+
+### Konversi saldo ke USD
+
+Dashboard mengambil kurs IDR ke USD langsung dari API Frankfurter, lalu mengalikannya dengan saldo. Kurs yang berhasil diambil disimpan di `localStorage`. Kalau Frankfurter tidak bisa dihubungi, Dashboard memakai kurs terakhir yang tersimpan beserta tanggalnya. Kalau belum ada kurs tersimpan, bagian ini menampilkan "Tidak tersedia" dan data lainnya tetap tampil.
 
 ### Struktur folder
 
@@ -51,6 +72,11 @@ flowchart LR
 | `app/Http/Resources` | Bentuk data JSON yang dikirim |
 | `app/Policies` | Aturan kepemilikan data |
 | `app/Models` | Model dan relasi |
+| `resources/views` | Halaman Blade |
+| `resources/views/components` | Komponen tampilan yang dipakai ulang, misalnya logo, ikon, dan label kategori |
+| `resources/js/api.js` | Pembungkus Fetch: header CSRF, format JSON, dan pesan error |
+| `resources/js/app.js` | Logika halaman Dashboard dan kurs USD |
+| `resources/js/pages` | Logika halaman Transaksi dan Kategori |
 | `database/migrations`, `database/seeders` | Struktur tabel dan data demo |
 | `bootstrap/app.php` | Format JSON untuk error API |
 | `tests/Feature` | Tes otomatis |
@@ -117,6 +143,8 @@ npm run dev
 ```
 
 Buka http://localhost:8000/login.
+
+Kalau tidak sedang mengubah tampilan, `npm run dev` bisa diganti dengan `npm run build` yang cukup dijalankan sekali. Setelah mengambil perubahan baru dengan `git pull`, jalankan lagi `npm run build` supaya tampilannya ikut diperbarui.
 
 ## Akun uji
 
@@ -315,7 +343,7 @@ php artisan test --compact
 Hasil terakhir:
 
 - `tests/Feature/Api/TransactionTest.php`: 36 tes, 142 assertion, semua lulus. Mencakup daftar dengan pencarian, filter `category_id`, `type`, `month`, paginasi dan `meta`, request daftar yang tidak valid (tipe, bulan, `per_page`, `page`, `category_id`, `search` panjang), tambah, detail, ubah, hapus, 422, 403, 404, dan 401.
-- Seluruh tes project: 103 tes, 333 assertion, semua lulus.
+- Seluruh tes project: 103 tes, 334 assertion, semua lulus.
 - Koleksi Postman berisi 74 request dalam 6 folder, sudah dijalankan berurutan dengan Newman: 74 request, 196 assertion, 0 gagal.
 
 ## Menjalankan tes
