@@ -111,8 +111,9 @@
                                 <tr class="hover:bg-slate-50">
                                     <td class="px-6 py-4 font-medium text-slate-800"
                                         x-text="transaction.note || 'Tanpa catatan'"></td>
-                                    <td class="px-6 py-4 text-slate-600"
-                                        x-text="transaction.category?.name || '-'"></td>
+                                    <td class="px-6 py-4">
+                                        <x-category-badge name="transaction.category?.name" color="transaction.category?.color" />
+                                    </td>
                                     <td class="px-6 py-4 text-slate-500"
                                         x-text="transaction.date"></td>
                                     <td class="px-6 py-4 text-right font-semibold"

@@ -204,8 +204,7 @@
                                     </td>
 
                                     <td class="px-6 py-5">
-                                        <span class="inline-flex rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600"
-                                              x-text="transaction.category || '-'"></span>
+                                        <x-category-badge name="transaction.category" color="transaction.categoryColor" />
                                     </td>
 
                                     <td class="whitespace-nowrap px-6 py-5">
@@ -338,7 +337,7 @@
 
                         <div class="flex justify-between gap-4 border-b border-slate-100 pb-3">
                             <span class="text-sm text-slate-500">Kategori</span>
-                            <span class="text-sm font-semibold text-slate-800" x-text="detailTransaction?.category || '-'"></span>
+                            <x-category-badge name="detailTransaction?.category" color="detailTransaction?.categoryColor" />
                         </div>
 
                         <div class="border-b border-slate-100 pb-3">

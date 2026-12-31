@@ -162,6 +162,7 @@ document.addEventListener('alpine:init', () => {
                     ...item,
                     type: item.category?.type || '',
                     category: item.category?.name || '',
+                    categoryColor: item.category?.color || '',
                     description: item.note || '',
                 }));
 
