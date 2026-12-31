@@ -1,8 +1,11 @@
 
+import { api, ApiError } from '../api';
+
 document.addEventListener('alpine:init', () => {
     Alpine.data('dompetTransactions', () => ({
-        loading: false,
+        loading: true,
         saving: false,
+        deleting: false,
 
         search: '',
         filterType: 'all',
@@ -10,28 +13,23 @@ document.addEventListener('alpine:init', () => {
         endDate: '',
 
         transactions: [],
+        categories: [],
 
-        // Pagination
         currentPage: 1,
         perPage: 5,
 
-        // Modal tambah/edit
         modalOpen: false,
         editingId: null,
 
-        // Modal hapus
         deleteModalOpen: false,
         selectedTransaction: null,
 
-        // Modal detail
         detailModalOpen: false,
         detailTransaction: null,
 
-        // Toast
         toast: '',
         toastType: 'success',
 
-        // Form transaksi
         form: {
             type: 'expense',
             category_id: '',
@@ -42,13 +40,17 @@ document.addEventListener('alpine:init', () => {
 
         errors: {},
 
-        // Data transaksi berdasarkan filter
+        get availableCategories() {
+            return this.categories.filter(
+                category => category.type === this.form.type
+            );
+        },
+
         get filteredTransactions() {
             return this.transactions.filter(transaction => {
                 const searchText = this.search.toLowerCase();
-
-                const description = transaction.description?.toLowerCase() || '';
-                const category = transaction.category?.toLowerCase() || '';
+                const description = (transaction.description || '').toLowerCase();
+                const category = (transaction.category || '').toLowerCase();
 
                 const matchesSearch =
                     description.includes(searchText) ||
@@ -71,7 +73,6 @@ document.addEventListener('alpine:init', () => {
             });
         },
 
-        // Total halaman
         get totalPages() {
             return Math.max(
                 1,
@@ -79,7 +80,6 @@ document.addEventListener('alpine:init', () => {
             );
         },
 
-        // Data untuk halaman aktif
         get paginatedTransactions() {
             const start = (this.currentPage - 1) * this.perPage;
 
@@ -89,26 +89,99 @@ document.addEventListener('alpine:init', () => {
             );
         },
 
-        // Total pemasukan
         get totalIncome() {
             return this.transactions
                 .filter(item => item.type === 'income')
                 .reduce((total, item) => total + Number(item.amount || 0), 0);
         },
 
-        // Total pengeluaran
         get totalExpense() {
             return this.transactions
                 .filter(item => item.type === 'expense')
                 .reduce((total, item) => total + Number(item.amount || 0), 0);
         },
 
-        // Saldo keseluruhan
         get balance() {
             return this.totalIncome - this.totalExpense;
         },
 
-        // Modal tambah transaksi
+        async init() {
+            await Promise.all([
+                this.loadCategories(),
+                this.loadTransactions(),
+            ]);
+
+            this.loading = false;
+        },
+
+        async loadCategories() {
+            try {
+                const result = await api.get('/api/categories');
+                const data = result.data;
+
+                this.categories = Array.isArray(data)
+                    ? data
+                    : (data?.data || []);
+            } catch (error) {
+                this.showToast(
+                    error.message || 'Kategori gagal dimuat.',
+                    'error'
+                );
+
+                if (error.status === 401) {
+                    window.location.href = '/login';
+                }
+            }
+        },
+
+        async loadTransactions() {
+            this.loading = true;
+
+            try {
+                let allTransactions = [];
+                let page = 1;
+                let lastPage = 1;
+
+                do {
+                    const result = await api.get(
+                        `/api/transactions?per_page=100&page=${page}`
+                    );
+
+                    const data = result.data;
+
+                    const rows = Array.isArray(data)
+                        ? data
+                        : (data?.data || []);
+
+                    allTransactions = allTransactions.concat(rows);
+                    lastPage = Number(data?.meta?.last_page || 1);
+                    page++;
+                } while (page <= lastPage);
+
+                this.transactions = allTransactions.map(item => ({
+                    ...item,
+                    type: item.category?.type || '',
+                    category: item.category?.name || '',
+                    description: item.note || '',
+                }));
+
+                if (this.currentPage > this.totalPages) {
+                    this.currentPage = this.totalPages;
+                }
+            } catch (error) {
+                this.showToast(
+                    error.message || 'Transaksi gagal dimuat.',
+                    'error'
+                );
+
+                if (error.status === 401) {
+                    window.location.href = '/login';
+                }
+            } finally {
+                this.loading = false;
+            }
+        },
+
         openCreateModal() {
             this.editingId = null;
             this.errors = {};
@@ -124,7 +197,6 @@ document.addEventListener('alpine:init', () => {
             this.modalOpen = true;
         },
 
-        // Modal edit transaksi
         openEditModal(transaction) {
             this.editingId = transaction.id;
             this.errors = {};
@@ -140,7 +212,6 @@ document.addEventListener('alpine:init', () => {
             this.modalOpen = true;
         },
 
-        // Tutup modal tambah/edit
         closeModal() {
             if (this.saving) return;
 
@@ -149,11 +220,15 @@ document.addEventListener('alpine:init', () => {
             this.errors = {};
         },
 
-        // Validasi dan proses form
-        saveTransaction() {
+        async saveTransaction() {
             this.errors = {};
 
             const amount = Number(this.form.amount);
+
+            if (!this.form.category_id) {
+                this.errors.category_id = 'Kategori wajib dipilih.';
+                return;
+            }
 
             if (
                 this.form.amount === '' ||
@@ -169,53 +244,103 @@ document.addEventListener('alpine:init', () => {
                 return;
             }
 
-            // API transaksi masih menunggu backend.
-            if (this.editingId) {
-                this.showToast(
-                    'Fitur edit menunggu API Transaksi dari backend.',
-                    'info'
-                );
-            } else {
-                this.showToast(
-                    'Form siap. Penyimpanan menunggu API Transaksi dari backend.',
-                    'info'
-                );
+            this.saving = true;
+
+            try {
+                const payload = {
+                    category_id: Number(this.form.category_id),
+                    amount,
+                    date: this.form.date,
+                    note: this.form.description.trim() || null,
+                };
+
+                if (this.editingId) {
+                    await api.put(
+                        `/api/transactions/${this.editingId}`,
+                        payload
+                    );
+                    this.showToast('Transaksi berhasil diperbarui.');
+                } else {
+                    await api.post('/api/transactions', payload);
+                    this.showToast('Transaksi berhasil ditambahkan.');
+                }
+
+                this.modalOpen = false;
+                this.editingId = null;
+                this.currentPage = 1;
+
+                await this.loadTransactions();
+            } catch (error) {
+                if (error instanceof ApiError && error.status === 422) {
+                    const validationErrors = error.errors || {};
+
+                    Object.keys(validationErrors).forEach(key => {
+                        this.errors[key] = validationErrors[key][0];
+                    });
+
+                    this.showToast(
+                        'Periksa kembali data transaksi.',
+                        'error'
+                    );
+                } else {
+                    this.showToast(
+                        error.message || 'Transaksi gagal disimpan.',
+                        'error'
+                    );
+                }
+
+                if (error.status === 401) {
+                    window.location.href = '/login';
+                }
+            } finally {
+                this.saving = false;
             }
         },
 
-        // Modal detail transaksi
         openDetailModal(transaction) {
             this.detailTransaction = transaction;
             this.detailModalOpen = true;
         },
 
-        // Tutup modal detail
         closeDetailModal() {
             this.detailModalOpen = false;
             this.detailTransaction = null;
         },
 
-        // Modal konfirmasi hapus
         confirmDelete(transaction) {
             this.selectedTransaction = transaction;
             this.deleteModalOpen = true;
         },
 
-        // Proses hapus transaksi
-        deleteTransaction() {
-            if (!this.selectedTransaction) return;
+        async deleteTransaction() {
+            if (!this.selectedTransaction || this.deleting) return;
 
-            // API transaksi masih menunggu backend.
-            this.showToast(
-                'Penghapusan menunggu API Transaksi dari backend.',
-                'info'
-            );
+            this.deleting = true;
 
-            this.deleteModalOpen = false;
-            this.selectedTransaction = null;
+            try {
+                await api.delete(
+                    `/api/transactions/${this.selectedTransaction.id}`
+                );
+
+                this.showToast('Transaksi berhasil dihapus.');
+                this.deleteModalOpen = false;
+                this.selectedTransaction = null;
+
+                await this.loadTransactions();
+            } catch (error) {
+                this.showToast(
+                    error.message || 'Transaksi gagal dihapus.',
+                    'error'
+                );
+
+                if (error.status === 401) {
+                    window.location.href = '/login';
+                }
+            } finally {
+                this.deleting = false;
+            }
         },
 
-        // Format rupiah
         formatCurrency(value) {
             return new Intl.NumberFormat('id-ID', {
                 style: 'currency',
@@ -224,12 +349,10 @@ document.addEventListener('alpine:init', () => {
             }).format(Number(value) || 0);
         },
 
-        // Format jenis transaksi
         formatType(type) {
             return type === 'income' ? 'Pemasukan' : 'Pengeluaran';
         },
 
-        // Notifikasi
         showToast(message, type = 'success') {
             this.toast = message;
             this.toastType = type;
@@ -239,7 +362,6 @@ document.addEventListener('alpine:init', () => {
             }, 3500);
         },
 
-        // Reset filter
         resetFilters() {
             this.search = '';
             this.filterType = 'all';
@@ -248,7 +370,6 @@ document.addEventListener('alpine:init', () => {
             this.currentPage = 1;
         },
 
-        // Ganti halaman
         changePage(page) {
             if (page < 1 || page > this.totalPages) return;
 

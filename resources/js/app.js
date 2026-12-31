@@ -1,5 +1,7 @@
 ﻿import Alpine from 'alpinejs';
 import { api, ApiError } from './api';
+import './pages/categories';
+import './pages/transactions';
 
 window.Alpine = Alpine;
 
