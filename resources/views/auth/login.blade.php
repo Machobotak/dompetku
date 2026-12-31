@@ -25,17 +25,11 @@
         </div>
 
         <!-- Remember Me -->
-        <div class="flex items-center justify-between gap-4">
+        <div>
             <label for="remember_me" class="inline-flex items-center gap-2">
                 <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
                 <span class="text-sm text-slate-600">Ingat saya</span>
             </label>
-
-            @if (Route::has('password.request'))
-                <a class="rounded-md text-sm font-medium text-indigo-600 hover:text-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" href="{{ route('password.request') }}">
-                    Lupa password?
-                </a>
-            @endif
         </div>
 
         <x-auth-button>Masuk</x-auth-button>
