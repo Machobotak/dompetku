@@ -17,14 +17,16 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans text-gray-900 antialiased">
-        <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0 bg-gray-100">
-            <div>
-                <a href="/">
-                    <x-application-logo class="w-20 h-20" />
-                </a>
-            </div>
+        <div class="flex min-h-screen flex-col items-center justify-center bg-gray-100 px-4 py-8">
+            <a href="/" class="flex flex-col items-center gap-3 text-center">
+                <x-application-logo class="h-16 w-16" />
+                <span>
+                    <span class="block text-2xl font-extrabold tracking-tight text-slate-900">DompetKu</span>
+                    <span class="block text-sm text-slate-500">Personal Finance Tracker</span>
+                </span>
+            </a>
 
-            <div class="w-full sm:max-w-md mt-6 px-6 py-4 bg-white shadow-md overflow-hidden sm:rounded-lg">
+            <div class="mt-6 w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
                 {{ $slot }}
             </div>
         </div>
