@@ -61,22 +61,24 @@ Alpine.data('dompetDashboard', () => ({
     async loadTransactions() {
         try {
             const result = await api.get('/api/transactions?per_page=5');
-            const data = result.data;
 
-            this.transactions = Array.isArray(data)
-                ? data
-                : (data?.data || []);
+            this.transactions = Array.isArray(result.data)
+                ? result.data
+                : [];
+
         } catch (error) {
-            if (error.status === 404) {
-                this.transactions = [];
-                console.warn('Endpoint transaksi belum tersedia.');
+            if (error.status === 401) {
+                window.location.href = '/login';
                 return;
             }
 
-            this.showToast('Transaksi gagal dimuat: ' + error.message, 'error');
+            this.transactions = [];
+            this.showToast(
+                'Transaksi gagal dimuat: ' + error.message,
+                'error'
+            );
         }
     },
-
     async loadExchangeRate() {
         const cacheKey = 'dompetku_usd_rate';
         const cached = localStorage.getItem(cacheKey);
@@ -135,3 +137,5 @@ Alpine.data('dompetDashboard', () => ({
 }));
 
 Alpine.start();
+
+
